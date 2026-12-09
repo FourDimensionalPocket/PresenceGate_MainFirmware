@@ -1,0 +1,13 @@
+Validated on 2026-12-08 (JST)
+Python: 3.13.5
+venv: /home/kokubo/.venvs/presencegate
+venv option: --system-site-packages
+python3-pyside6.qtcore: 6.8.2.1-4 (APT)
+python3-pyside6.qtgui: 6.8.2.1-4 (APT)
+python3-pyside6.qtwidgets: 6.8.2.1-4 (APT)
+python3-lgpio: 0.2.2-1~rpt1+trixie (APT)
+Qt runtime: 6.8.2
+QT_QPA_PLATFORM: xcb
+No pip installation of PySide6 or lgpio.
+Known system-level pip check warnings: see doc/architecture.md T-010.
+Hardware verified on 2026-12-08: Raspberry Pi 3 Model B Rev 1.2, revision a02082 (D-069).
