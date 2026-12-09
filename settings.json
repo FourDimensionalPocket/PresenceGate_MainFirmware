@@ -1,34 +1,43 @@
 {
   "locations": [
     {
-      "id": "tokyo",
-      "name": "東京",
-      "latitude": 35.68944,
-      "longitude": 139.69167
-    },
-    {
-      "id": "nagoya",
-      "name": "名古屋",
-      "latitude": 35.18028,
-      "longitude": 136.90667
-    },
-    {
-      "id": "osaka",
-      "name": "大阪",
+      "id": "kokubo",
+      "name": "こくぼ",
       "latitude": 34.68639,
       "longitude": 135.52
+    },
+    {
+      "id": "sakurayu",
+      "name": "さくらゆ",
+      "latitude": 34.71082394,
+      "longitude": 137.7261184
+    },
+    {
+      "id": "jonosuke",
+      "name": "jonosuke",
+      "latitude": 35.97405,
+      "longitude": 139.7549
+    }
+    ,
+    {
+      "id": "airise",
+      "name": "アイリス",
+      "latitude": 35.0116858,
+      "longitude": 135.76815
     }
   ],
   "videos": {
     "sunny": "assets/weather/sunny.gif",
-    "rain": "assets/weather/rain.gif"
+    "rain": "assets/weather/rain.gif",
+    "snow": "assets/weather/snow.gif",
+    "cloudy": "assets/weather/cloudy.gif"
   },
   "weather_videos": {
     "SUNNY": "sunny",
-    "CLOUDY": "sunny",
+    "CLOUDY": "cloudy",
     "FOG": "sunny",
     "RAIN": "rain",
-    "SNOW": "rain",
+    "SNOW": "snow",
     "THUNDER": "rain"
   },
   "appearance": {

@@ -11,7 +11,7 @@ class Machine:
         self.today = today or (lambda: datetime.now(JST).date())
         self.mode = "wait"
         self.door = "closed"  # Operator closes before startup; not a measured position.
-        self.location = next(i for i, loc in enumerate(config.locations) if loc.id == "tokyo")
+        self.location = 0
         self.base_date = None
         self.day_offset = 0
         self.weather = ""
@@ -231,7 +231,7 @@ class Machine:
                     self.day_offset = max(0, min(15, self.day_offset + delta))
                 return
             if self.mode == "wait":
-                self.location = next(i for i, loc in enumerate(self.config.locations) if loc.id == "tokyo")
+                self.location = 0
                 self.screen("location", now)
                 self.emit("ena", level=0)
                 self.move(-120, "location", now)

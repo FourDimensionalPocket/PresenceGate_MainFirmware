@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class ConfigTests(unittest.TestCase):
     def setUp(self):
-        self.raw = json.loads((ROOT / "settings.json").read_text())
+        self.raw = json.loads((ROOT / "test/fixtures/settings.json").read_text(encoding="utf-8"))
     def test_initial_and_defaults(self):
         c = validate(self.raw, ROOT)
         self.assertEqual([x.id for x in c.locations], ["tokyo", "nagoya", "osaka"])
@@ -27,12 +27,16 @@ class ConfigTests(unittest.TestCase):
                           ("longitude",-181),("id"," "),("name","")]:
             with self.subTest(key=key,value=value),self.assertRaises(ConfigError):
                 raw=copy.deepcopy(self.raw);raw["locations"][0][key]=value;validate(raw,ROOT)
-        for change in ("duplicate","missing_tokyo","unknown"):
+        for change in ("duplicate","unknown"):
             raw=copy.deepcopy(self.raw)
             if change=="duplicate":raw["locations"][1]["id"]=" tokyo "
-            elif change=="missing_tokyo":raw["locations"][0]["id"]="Tokyo"
             else:raw["locations"][0]["extra"]=1
             with self.assertRaises(ConfigError):validate(raw,ROOT)
+    def test_custom_locations_without_tokyo(self):
+        self.raw["locations"]=[dict(self.raw["locations"][1],id="custom",name="任意地点")]
+        c=validate(self.raw,ROOT)
+        self.assertEqual([loc.id for loc in c.locations],["custom"])
+
     def test_paths(self):
         for path in ["/tmp/test.gif","../assets/weather/sunny.gif","assets/weather/missing.gif",
                      "C:\\test.gif","README.md"]:
@@ -60,9 +64,29 @@ class ConfigTests(unittest.TestCase):
             path=Path(folder)/"s.json";path.write_text('{"locations":[],"locations":[]}')
             with self.assertRaises(ConfigError):load_config(path)
 
+class InitialLocationTests(unittest.TestCase):
+    def test_first_location_on_every_entry(self):
+        raw=json.loads((ROOT/"test/fixtures/settings.json").read_text(encoding="utf-8"))
+        for locations in ([raw["locations"][1],raw["locations"][0]],
+                          [dict(raw["locations"][2],id="custom",name="任意地点")]):
+            with self.subTest(ids=[loc["id"] for loc in locations]):
+                raw["locations"]=locations
+                machine=Machine(validate(raw,ROOT))
+                self.assertEqual(machine.location,0)
+                machine.handle({"kind":"pressed"},1)
+                ident=machine.pending["move"][0]
+                machine.handle({"kind":"move_done","id":ident},2)
+                self.assertEqual(machine.config.locations[machine.location].id,locations[0]["id"])
+                machine.handle({"kind":"rotate","delta":-1},3)
+                self.assertEqual(machine.location,len(locations)-1)
+                # Re-enter from wait with a prior selection still present.
+                machine.mode="wait"
+                machine.handle({"kind":"pressed"},4)
+                self.assertEqual(machine.location,0)
+
 class MachineTests(unittest.TestCase):
     def setUp(self):
-        self.m=Machine(load_config(ROOT/"settings.json"),today=lambda:date(2026,12,8))
+        self.m=Machine(validate(json.loads((ROOT/"test/fixtures/settings.json").read_text(encoding="utf-8")),ROOT),today=lambda:date(2026,12,8))
         self.now=1
         self.m.take_effects()
     def send(self, kind, **kw):

@@ -79,8 +79,6 @@ def validate(raw, root):
         locations.append(Location(ident, string(loc["name"]),
                                   number(loc["latitude"], -90, 90),
                                   number(loc["longitude"], -180, 180)))
-    if "tokyo" not in ids:
-        raise ConfigError("初期場所tokyoが必要です")
     videos = {}
     object_keys(raw["videos"], raw["videos"] if isinstance(raw["videos"], dict) else ())
     for ident, name in raw["videos"].items():
