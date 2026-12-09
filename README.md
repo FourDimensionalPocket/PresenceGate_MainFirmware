@@ -90,34 +90,41 @@ QT_QPA_PLATFORM=offscreen /home/kokubo/.venvs/presencegate/bin/python -B test/pl
 
 ## WindowsでGUIを調整するデモ
 
-Python 3.11以上のWindows環境で、プロジェクトのフォルダーをPowerShellで開いて実行します。既存のPi用環境は使用しません。
+Python 3.11以上のWindows環境で、プロジェクトのフォルダーをPowerShellで開いて実行します。仮想環境はプロジェクト直下の`.venv`を使用します。
+
+### 環境構築（初回のみ）
+
+以下は今回検証したPython 3.13のインストール先を使用する例です。インストール先が異なる場合は、最初のコマンドのPythonパスを変更してください。
 
 ~~~powershell
-py -3.11 -m venv "$env:USERPROFILE\.venvs\presencegate-demo"
-& "$env:USERPROFILE\.venvs\presencegate-demo\Scripts\python.exe" -m pip install -r .\requirements-demo.txt
-.\RunDemo.ps1
+& "$env:LOCALAPPDATA\Programs\Python\Python313\python.exe" -m venv .venv
+& .\.venv\Scripts\python.exe -m pip install -r .\requirements-demo.txt
+& .\.venv\Scripts\python.exe -m pip check
 ~~~
 
-標準はインターネット経由で選択場所・日付の天気を取得します。通信失敗は画面に表示します。疑似GPIOのため実際の扉は動きません。左/上で前、右/下で次、Enterで開始・決定・終了/復帰、Escでアプリ終了です。晴れ・雨のGUIを固定して調整する場合:
+Windows用依存はPySide6とtzdata（IANAタイムゾーンデータ）です。lgpio等は導入しません。日本語フォントが必要です。天気ライブラリは通常ファイルとして収録済みで、submodule初期化は不要です。
+
+### 起動（毎回）
 
 ~~~powershell
-.\RunDemo.ps1 -Weather sunny
-.\RunDemo.ps1 -Weather rain
-~~~
-
-スクリプト実行が制限されている環境では、専用Pythonで直接起動できます。
-
-~~~powershell
-& "$env:USERPROFILE\.venvs\presencegate-demo\Scripts\python.exe" -B .\PresenceGate.py --demo
-~~~
-
-表示設定はsettings.jsonのappearanceです（Piと共用のため変更はPiにも反映されます）。ログはlogs/demo/へ保存します。Windows用依存はPySide6とtzdata（IANAタイムゾーンデータ）です。lgpio等は導入しません。日本語フォントが必要です。互換性の問題は原則WindowsのPython・依存・環境変数を整えて解決し、アプリに代替処理を追加しません。QT_QPA_PLATFORMを設定する場合はwindowsを指定し、Pi用のxcbを引き継がないでください。
-
-Windowsのclone先に.venvを作った場合の起動例（今回の検証環境）:
-
-~~~powershell
-$env:PYTHONUTF8='1'
 .\RunDemo.ps1 -Python .\.venv\Scripts\python.exe
 ~~~
 
-天気ライブラリは通常ファイルとして収録済みで、追加のsubmodule初期化は不要です。Windowsデモの実通信・操作・表示・終了の検証結果と未確認事項は[検証記録](doc/validation_windows_demo.md)を参照してください。
+標準はインターネット経由で選択場所・日付の天気を取得します。通信失敗は画面に表示します。疑似GPIOのため実際の扉は動きません。左/上で前、右/下で次、Enterで開始・決定・終了/復帰、Escでアプリ終了です。
+
+晴れ・雨のGUIを固定して調整する場合:
+
+~~~powershell
+.\RunDemo.ps1 -Python .\.venv\Scripts\python.exe -Weather sunny
+.\RunDemo.ps1 -Python .\.venv\Scripts\python.exe -Weather rain
+~~~
+
+スクリプト実行が制限されている環境では、同じ仮想環境のPythonで直接起動できます。
+
+~~~powershell
+& .\.venv\Scripts\python.exe -B .\PresenceGate.py --demo
+~~~
+
+表示設定はsettings.jsonのappearanceです。Piと設定ファイルを共有・同期する場合は変更がPiにも反映されます。ログはlogs/demo/へ保存します。互換性の問題は原則WindowsのPython・依存・環境変数を整えて解決し、アプリに代替処理を追加しません。QT_QPA_PLATFORMを設定する場合はwindowsを指定し、Pi用のxcbを引き継がないでください。UTF-8を既定とする場合は、起動前にPowerShellで`$env:PYTHONUTF8='1'`を設定してください。
+
+Windowsデモの実通信・操作・表示・終了の検証結果と未確認事項は[検証記録](doc/validation_windows_demo.md)を参照してください。
