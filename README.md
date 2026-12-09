@@ -112,3 +112,12 @@ py -3.11 -m venv "$env:USERPROFILE\.venvs\presencegate-demo"
 ~~~
 
 表示設定はsettings.jsonのappearanceです（Piと共用のため変更はPiにも反映されます）。ログはlogs/demo/へ保存します。Windows用依存はPySide6とtzdata（IANAタイムゾーンデータ）です。lgpio等は導入しません。日本語フォントが必要です。互換性の問題は原則WindowsのPython・依存・環境変数を整えて解決し、アプリに代替処理を追加しません。QT_QPA_PLATFORMを設定する場合はwindowsを指定し、Pi用のxcbを引き継がないでください。
+
+Windowsのclone先に.venvを作った場合の起動例（今回の検証環境）:
+
+~~~powershell
+$env:PYTHONUTF8='1'
+.\RunDemo.ps1 -Python .\.venv\Scripts\python.exe
+~~~
+
+天気ライブラリは通常ファイルとして収録済みで、追加のsubmodule初期化は不要です。Windowsデモの実通信・操作・表示・終了の検証結果と未確認事項は[検証記録](doc/validation_windows_demo.md)を参照してください。
