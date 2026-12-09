@@ -1,6 +1,6 @@
 # PresenceGate Raspberry Pi統合制御
 
-更新日: 2026-12-08
+更新日: 2026-12-09
 
 ## 開発状況
 
@@ -36,6 +36,8 @@ simulateはGPIOを疑似化する。通常の選択操作はエンコーダー�
 ## 設定とログ
 
 settings.jsonはプロジェクト直下。locationsの配列順で場所を表示し、ID tokyoを初期選択とする。videosとweather_videosでGIF対応、appearanceでフォント・文字サイズ・配色・帯を変更する。変更は再起動で反映する。未知のキー・型不正・重複・不正参照・素材外パスは起動エラーとなる。
+
+場所選択画面には日本地図を表示し、各場所を緯度・経度の位置に点で示して選択中を光らせる（D-075）。地図データはpresence_gate/japan_map.json（Natural Earth 1:50m、パブリックドメイン）で、scripts/build_japan_map.pyで再生成できる。
 
 GIFはassets/weather/に配置する。表示は中央基準の拡大・切り抜きで画面全体を埋め、文字を重ねる。日本語フォントは指定値を優先し、利用可能な日本語フォントに代替する。今回の実機ではDroid Sans Fallbackを選定した。エンコーダー方向は実機確認後にpresence_gate/gpio_worker.pyのENCODER_REVERSEで調整できる。ソフトウェアデバウンスは追加していない。
 
