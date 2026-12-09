@@ -1,5 +1,5 @@
 """Strict JSON configuration; no GPIO or Qt imports."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path, PureWindowsPath
 import copy
 import json
@@ -29,6 +29,7 @@ class Config:
     videos: dict
     weather_videos: dict
     appearance: dict
+    land: tuple = ()
 
 def object_keys(value, allowed, required=()):
     if not isinstance(value, dict):
@@ -121,12 +122,21 @@ def validate(raw, root):
     number(overlay["opacity"], 0, 1)
     return Config(tuple(locations), videos, mapping, appearance)
 
+def load_land(path=Path(__file__).with_name("japan_map.json")):
+    with Path(path).open(encoding="utf-8") as stream:
+        rings = json.load(stream)["rings"]
+    land = tuple(tuple((number(lon, -180, 180), number(lat, -90, 90)) for lon, lat in ring) for ring in rings)
+    if not land or any(len(ring) < 3 for ring in land):
+        raise ConfigError("地図データが不正です")
+    return land
+
 def load_config(path):
     path = Path(path)
     try:
         with path.open(encoding="utf-8") as stream:
-            return validate(json.load(stream, object_pairs_hook=pairs,
-                                      parse_constant=lambda s: (_ for _ in ()).throw(ConfigError(s))),
-                            path.parent)
+            config = validate(json.load(stream, object_pairs_hook=pairs,
+                                        parse_constant=lambda s: (_ for _ in ()).throw(ConfigError(s))),
+                              path.parent)
+        return replace(config, land=load_land())
     except (OSError, ValueError, TypeError, KeyError) as exc:
         raise ConfigError(str(exc)) from exc
