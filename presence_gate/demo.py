@@ -1,9 +1,15 @@
-"""Offline demo weather. No hardware packages or network access."""
+"""Fixed demo weather. No hardware packages or network access."""
+DEMO_WEATHER = {
+    "sunny": ("SUNNY", "晴れ（デモ）"),
+    "rain": ("RAIN", "雨（デモ）"),
+    "cloudy": ("CLOUDY", "くもり（デモ）"),
+    "snow": ("SNOW", "雪（デモ）"),
+}
+
 def demo_weather_worker(conn, command):
-    category = command.get("demo_weather", "sunny")
     try:
+        weather,label = DEMO_WEATHER[command.get("demo_weather", "sunny")]
         conn.send({"kind":"weather_done", "id":command["id"],
-                   "weather":"RAIN" if category=="rain" else "SUNNY",
-                   "label":"雨（デモ）" if category=="rain" else "晴れ（デモ）"})
+                   "weather":weather, "label":label})
     finally:
         conn.close()

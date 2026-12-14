@@ -29,8 +29,8 @@
   "videos": {
     "sunny": "assets/weather/sunny.gif",
     "rain": "assets/weather/rain.gif",
-    "snow": "assets/weather/snow.gif",
-    "cloudy": "assets/weather/cloudy.gif"
+    "snow": "assets/weather/Snow.gif",
+    "cloudy": "assets/weather/Cloudy.gif"
   },
   "weather_videos": {
     "SUNNY": "sunny",

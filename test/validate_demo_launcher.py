@@ -17,7 +17,10 @@ def main():
     assert not user.FindWindowW(None,"PresenceGate - DEMO"),"another demo is running"
     log=root/"logs/demo"/f"{datetime.now(ZoneInfo('Asia/Tokyo')):%Y-%m-%d}.log"
     offset=len(log.read_text(encoding="utf-8")) if log.exists() else 0
-    proc=subprocess.Popen(["powershell.exe","-NoProfile","-File",str(root/"RunDemo.ps1"),"-Python",sys.executable],cwd=root)
+    args=["powershell.exe","-NoProfile","-File",str(root/"RunDemo.ps1"),"-Python",sys.executable]
+    fixed=os.environ.get("DEMO_LAUNCH_WEATHER")
+    if fixed:args += ["-Weather",fixed]
+    proc=subprocess.Popen(args,cwd=root)
     deadline=time.monotonic()+45
     stage=0
     hwnd=None
@@ -31,7 +34,7 @@ def main():
             if hwnd:
                 if stage==0:
                     time.sleep(1);key(13);stage=1
-                elif stage==1 and "mode: location" in text:
+                elif stage==1 and "mode: location" in text and "door done: -120" in text:
                     key(39);key(37);key(13);stage=2
                 elif stage==2 and "mode: date" in text:
                     key(40);key(38);key(13);stage=3
@@ -42,6 +45,7 @@ def main():
         assert proc.returncode==0,proc.returncode
         text=log.read_text(encoding="utf-8")[offset:]
         assert stage==4 and "weather:" in text and "mode: video" in text,text
+        if fixed:assert f"weather: {fixed.upper()} " in text,text
         assert "shutdown code=0" in text,text
         assert not user.FindWindowW(None,"PresenceGate - DEMO")
         print(text)

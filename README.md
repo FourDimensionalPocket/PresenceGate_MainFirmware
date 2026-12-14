@@ -114,11 +114,13 @@ Windows用依存はPySide6とtzdata（IANAタイムゾーンデータ）です�
 
 標準はインターネット経由で選択場所・日付の天気を取得します。通信失敗は画面に表示します。疑似GPIOのため実際の扉は動きません。左/上で前、右/下で次、Enterで開始・決定・終了/復帰、Escでアプリ終了です。
 
-晴れ・雨のGUIを固定して調整する場合:
+晴れ・雨・くもり・雪のGUIを固定して調整する場合:
 
 ~~~powershell
 .\RunDemo.ps1 -Python .\.venv\Scripts\python.exe -Weather sunny
 .\RunDemo.ps1 -Python .\.venv\Scripts\python.exe -Weather rain
+.\RunDemo.ps1 -Python .\.venv\Scripts\python.exe -Weather cloudy
+.\RunDemo.ps1 -Python .\.venv\Scripts\python.exe -Weather snow
 ~~~
 
 スクリプト実行が制限されている環境では、同じ仮想環境のPythonで直接起動できます。

@@ -9,7 +9,7 @@ def main():
     parser.add_argument("--simulate",action="store_true",help="No GPIO access; development only")
     parser.add_argument("--windowed",action="store_true",help="Development window instead of fullscreen")
     parser.add_argument("--demo",action="store_true",help="Keyboard demo with live weather; no GPIO")
-    parser.add_argument("--demo-weather",choices=("sunny","rain"),help="Demo GIF selection")
+    parser.add_argument("--demo-weather",choices=("sunny","rain","cloudy","snow"),help="Demo GIF selection")
     args=parser.parse_args()
     if args.demo_weather and not args.demo:
         parser.error("--demo-weather requires --demo")

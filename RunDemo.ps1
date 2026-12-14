@@ -1,5 +1,5 @@
-﻿param(
-    [ValidateSet("live", "sunny", "rain")][string]$Weather = "live",
+param(
+    [ValidateSet("live", "sunny", "rain", "cloudy", "snow")][string]$Weather = "live",
     [string]$Python = "$env:USERPROFILE\.venvs\presencegate-demo\Scripts\python.exe"
 )
 if (-not (Test-Path -LiteralPath $Python)) {

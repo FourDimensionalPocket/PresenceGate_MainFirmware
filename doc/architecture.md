@@ -1,6 +1,6 @@
 # システム構成・設計資料
 
-更新日: 2026-12-10
+更新日: 2026-12-14
 
 ## 目次
 
@@ -838,3 +838,5 @@ T-018は完了、利用者確認T-019は未確認。採用前の各15分の結�
 ## Windowsデモ（2026-12-09）
 
 PresenceGate.py --demoはRuntimeの疑似GPIOワーカーを選択し、gpio_workerとlgpioを読み込まない。通常のweather_worker・HTTP・GIFワーカーを共用する。固定天気指定時のみdemo.pyへ切り替える。WindowsネイティブQtを使用し、ウィンドウは画面内へ縮小する。JSTは既存のZoneInfoを使用し、Windows環境にはtzdataを導入する。互換フォールバックは設けない。ログはlogs/demo/、ロックはpresencegate-demo.lockへ分離。RunDemo.ps1とrequirements-demo.txtで専用環境を使用する。
+
+2026-12-14、D-076: 設定のCLOUDY/SNOWはCloudy.gif/Snow.gifへ対応。demo.pyの分類表と両起動引数へcloudy/snowを追加。実通信・再生・終了は既存Runtime/ワーカーを共用する。

@@ -1,6 +1,6 @@
 # Windowsデモ検証記録
 
-更新日: 2026-12-09
+更新日: 2026-12-14
 
 ## 環境
 
@@ -68,3 +68,22 @@ Remove-Item Env:DEMO_TEST_EXIT_WEATHER
 ## 残る確認
 
 T-022の利用者受け入れ、Windowsでの長時間連続運転、シンボリックリンクを必要とする既存試験は未確認。今回の短時間試験を長期安定性やPi実GPIO試験の代わりにしない。
+
+## くもり・雪の追加（T-030、2026-12-14）
+
+- assets/weather/Cloudy.gif（5,737,373バイト）、Snow.gif（5,814,038バイト）へsettings.jsonの参照名を一致させた。実天気のCLOUDY/SNOWはそれぞれcloudy/snow動画IDへ対応。
+- RunDemo.ps1 -WeatherとPresenceGate.py --demo-weatherにcloudy/snowを追加。既定liveとsunny/rainを維持し、追加依存なし。
+- test_demo_weather.py: 1件成功（sunny/rain/cloudy/snowの4サブケース）。分類・ラベル・設定先と素材ファイル名の大文字小文字を確認。
+- test_demo.py: cloudy 5.635秒、snow 4.298秒で成功。11/10種類のフレーム、選択キー・決定・動画表示・正常終了・共有メモリ/子プロセス解放を確認。くもりはEnterで閉/復帰、雪は再生中Esc。demo-cloudy-video.png/demo-snow-video.pngを開き、日本語ラベルと各背景を確認。
+- 実ランチャー試験: DEMO_LAUNCH_WEATHER=cloudy/snowでvalidate_demo_launcher.pyを別々に実行し、両方LAUNCHER_OK。ログはCLOUDY くもり（デモ）/SNOW 雪（デモ）からvideoへ移行し、Esc後shutdown code=0。
+- ランチャーの初回試験2件は、既存テストが疑似ドア動作中に決定を送ったため45秒でタイムアウト（後処理で正常終了）。door done: -120を待つようテストのみ修正して再実行成功。アプリへの互換処理追加はなし。
+- 固定天気での検証であり、実際に雪のHTTP応答を受けたとは扱わない。実天気分類から素材への対応は単体試験で確認。Piへの転送・実GPIO試験・commit/pushは今回未実施。利用者確認はT-031。
+
+~~~powershell
+.\RunDemo.ps1 -Python .\.venv\Scripts\python.exe -Weather cloudy
+.\RunDemo.ps1 -Python .\.venv\Scripts\python.exe -Weather snow
+~~~
+
+### GitHub側のGIF更新取り込み後の再確認
+
+2026-12-14、push前にorigin/kokuboの2b59c93（GIF4本の差し替え）を取り込み、未公開の今回コミットをその上へrebaseした。更新後の素材でもtest_demo_weather.py 1件（4分類）成功、test_demo.pyはcloudy 4.430秒・11フレーム、snow 4.317秒・10フレームで成功。キー操作・正常終了・共有メモリ/子プロセス解放も確認。前節の素材バイト数と初回計測は差し替え前の記録。
