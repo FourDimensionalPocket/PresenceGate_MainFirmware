@@ -218,7 +218,7 @@ class Runtime:
             kind=effect["kind"]
             if kind=="log":
                 self.log(effect["text"],effect.get("level","INFO"))
-            elif kind in ("ena","move","disable","release"):
+            elif kind in ("ena","fan","move","disable","release"):
                 if kind=="move":
                     # Paint the new screen/guide before the physical move command.
                     self.window.repaint()

@@ -19,7 +19,7 @@ class GPIOController:
     def start(self):
         g = self.gpio
         self.handle = self.check(g.gpiochip_open(0))
-        for pin, level in ((23, 1), (22, 0), (0, 0)):
+        for pin, level in ((23, 1), (12, 0), (22, 0), (0, 0)):
             self.check(g.gpio_claim_output(self.handle, pin, level))
             self.claimed.append(pin)
         for pin in (24, 25, 5):
@@ -32,6 +32,9 @@ class GPIOController:
 
     def ena(self, level):
         self.check(self.gpio.gpio_write(self.handle, 23, level))
+
+    def fan(self, level):
+        self.check(self.gpio.gpio_write(self.handle, 12, int(bool(level))))
 
     def move(self, command):
         from DoorMotorCtrl.DoorMotorCtrl import motion_plan, MICROSTEPS
@@ -51,14 +54,24 @@ class GPIOController:
             return command
 
     def disable(self):
-        if self.handle is not None and 23 in self.claimed:
-            self.ena(1)
+        errors = []
+        if self.handle is not None:
+            for pin, level in ((12, 0), (23, 1)):
+                if pin in self.claimed:
+                    try:
+                        self.check(self.gpio.gpio_write(self.handle, pin, level))
+                    except Exception as exc:
+                        errors.append(str(exc))
+        if errors:
+            raise RuntimeError("; ".join(errors))
 
     def release(self):
         errors = []
         if self.handle is None:
             return errors
         operations = []
+        if 12 in self.claimed:
+            operations.append((self.gpio.gpio_write, (self.handle, 12, 0)))
         if 23 in self.claimed:
             operations.append((self.gpio.gpio_write, (self.handle, 23, 1)))
         if 0 in self.claimed:
@@ -104,6 +117,8 @@ def gpio_worker(conn):
                     failed = True
                 elif not failed and kind == "ena":
                     controller.ena(command["level"])
+                elif not failed and kind == "fan":
+                    controller.fan(command["level"])
                 elif not failed and kind == "move":
                     controller.move(command)
             if not failed:

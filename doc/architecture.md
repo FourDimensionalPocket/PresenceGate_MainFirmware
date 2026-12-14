@@ -840,3 +840,7 @@ T-018は完了、利用者確認T-019は未確認。採用前の各15分の結�
 PresenceGate.py --demoはRuntimeの疑似GPIOワーカーを選択し、gpio_workerとlgpioを読み込まない。通常のweather_worker・HTTP・GIFワーカーを共用する。固定天気指定時のみdemo.pyへ切り替える。WindowsネイティブQtを使用し、ウィンドウは画面内へ縮小する。JSTは既存のZoneInfoを使用し、Windows環境にはtzdataを導入する。互換フォールバックは設けない。ログはlogs/demo/、ロックはpresencegate-demo.lockへ分離。RunDemo.ps1とrequirements-demo.txtで専用環境を使用する。
 
 2026-12-14、D-076: 設定のCLOUDY/SNOWはCloudy.gif/Snow.gifへ対応。demo.pyの分類表と両起動引数へcloudy/snowを追加。実通信・再生・終了は既存Runtime/ワーカーを共用する。
+
+## GPIO12ファン制御（D-077、2026-12-14）
+
+GPIOControllerがBCM12をLowでclaimし、fan効果のlevelを出力する。Machineは初回フレームのpreparedでvideoへ入る時High、終了要求/通常復帰/通常異常/制御異常でLowを指示する。Runtimeはfanを他GPIO効果と同じキューへ送る。disableとreleaseでもLowを試み、失敗時も他ピンの停止/解放を継続する。疑似GPIOはfan命令を受け流し、実GPIOにアクセスしない。実ファン・電圧はT-033で別確認。SIGKILL/電源断/OS障害時の出力停止をソフトだけで保証するものではない。

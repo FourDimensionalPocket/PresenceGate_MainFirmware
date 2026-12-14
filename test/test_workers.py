@@ -50,7 +50,7 @@ class GPIOTests(unittest.TestCase):
     def test_cleanup_attempts_every_action_once(self):
         self.fake.fail="gpio_free"
         errors=self.controller.release()
-        self.assertEqual(len(errors),6)
+        self.assertEqual(len(errors),7)
         self.assertEqual(sum(name=="gpiochip_close" for name,_,_ in self.fake.calls),1)
         self.controller.release()
         self.assertEqual(sum(name=="gpiochip_close" for name,_,_ in self.fake.calls),1)
